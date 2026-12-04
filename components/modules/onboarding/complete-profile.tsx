@@ -255,7 +255,7 @@ const CompleteProfile: React.FC<ProfileFormProps> = () => {
                   name="occupation"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Occupation Field</FormLabel>
+                      <FormLabel>Occupation</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -274,7 +274,7 @@ const CompleteProfile: React.FC<ProfileFormProps> = () => {
                   name="occupationBio"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>OccupationBio Field</FormLabel>
+                      <FormLabel>Occupation Bio</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -293,7 +293,7 @@ const CompleteProfile: React.FC<ProfileFormProps> = () => {
                   name="marriagestatus"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Marriage status Field</FormLabel>
+                      <FormLabel>Marriage Status</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -312,7 +312,7 @@ const CompleteProfile: React.FC<ProfileFormProps> = () => {
                   name="state"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Current State Field</FormLabel>
+                      <FormLabel>Current State</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -331,12 +331,12 @@ const CompleteProfile: React.FC<ProfileFormProps> = () => {
                   name="bio"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Bio field</FormLabel>
+                      <FormLabel>Biography</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
                           value={field.value || ""}
-                          placeholder="A brief rundown of you bio"
+                          placeholder="A brief rundown of your bio"
                         />
                       </FormControl>
                       <FormMessage />
@@ -350,7 +350,7 @@ const CompleteProfile: React.FC<ProfileFormProps> = () => {
                   name="religon"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Religion Field</FormLabel>
+                      <FormLabel>Religion</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -424,7 +424,7 @@ const CompleteProfile: React.FC<ProfileFormProps> = () => {
                   name="city"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Current City Field</FormLabel>
+                      <FormLabel>Current City</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
