@@ -10,6 +10,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
+import { useLogOutUser } from "@/data/data-hooks/use-users";
 // import { DeleteToken } from "@/data/actions/auth";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -25,11 +26,13 @@ type LogoutModalProps = {
 const LogoutModal = ({ open, handleToggle }: LogoutModalProps) => {
   const [submitting, setSubmitting] = useState(false);
   const router = useRouter();
+  const { mutateAsync: logoutMutate } = useLogOutUser();
 
   //   I have got a question Here, "Won't it be Ideal to just use isLoading? Getting it from the the function as what it returns? rather than use a custom is submitting?"
   const Logout = async () => {
     setSubmitting(true);
     try {
+      await logoutMutate();
       toast.success("Logout SuccessFull");
       router.push("/login");
     } catch (error: any) {

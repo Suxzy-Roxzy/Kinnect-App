@@ -12,8 +12,11 @@ const DashBoardHeader = () => {
   } = useGetCurrentUser();
 
   const currentUser = user?.last_name;
+  const userRole = user?.role;
 
-  return <>Welcome, {currentUser}!</>;
+  return <>Welcome, {currentUser}!
+  <div>{userRole}</div>
+  </>;
 };
 
 export default DashBoardHeader;

@@ -1,4 +1,17 @@
 import { z } from "zod";
+import { ProfileImageSchema } from "./custom-validation";
+// address        String
+// phone          String
+// occupation     String
+// occupationBio  String
+// marriagestatus String
+// state          String
+// bio            String
+// profile        String
+// religon        String
+// DOB            String
+// LGA            String
+// city           String
 
 //   email         String       @unique
 //   password      String
@@ -31,8 +44,50 @@ export const RegisterSchema = z.object({
 
 export const LoginSchema = z.object({
   userEmail: z.email("Please enter a valid email address"),
-  userPassword: z.string().min(8, "Password must be at least 8 characters long"),
+  userPassword: z
+    .string()
+    .min(8, "Password must be at least 8 characters long"),
 });
 
-export type RegisterSchematype = z.infer<typeof RegisterSchema>;
+export const userOnboardingSchema = z.object({
+  address: z.string().min(2),
+  gender: z.string(),
+  phone: z.string().min(1),
+  occupation: z.string().min(2),
+  occupationBio: z.string(),
+  marriagestatus: z.string().min(2),
+  state: z.string().min(2),
+  bio: z.string().min(2),
+  img_url: z.string().min(2).optional(),
+  religon: z.string().min(2),
+  DOB: z.string().min(2),
+  LGA: z.string().min(2),
+  city: z.string().min(2),
+});
+
+
+
+// Schema for frontend validation of user registration and login forms
+export const userUpdateOnboardingSchema =z.object({
+  address: z.string().min(2),
+  gender: z.string(),
+  phone: z.string().min(1),
+  occupation: z.string().min(2),
+  occupationBio: z.string(),
+  marriagestatus: z.string().min(2),
+  state: z.string().min(2),
+  bio: z.string().min(2),
+  profile: ProfileImageSchema,
+  religon: z.string().min(2),
+  DOB: z.string().min(2),
+  LGA: z.string().min(2),
+  city: z.string().min(2),
+})
+
+
+export type RegisterSchematype = Omit<z.infer<typeof RegisterSchema>, "role"> & {
+  role?: string;
+};
 export type LoginSchematype = z.infer<typeof LoginSchema>;
+export type CreateUseronboardingtype = z.infer<typeof userOnboardingSchema>;
+export type UpdateUseronboardingtype = z.infer<typeof userUpdateOnboardingSchema>;

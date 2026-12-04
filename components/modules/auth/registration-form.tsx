@@ -19,11 +19,13 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { SubmissionButton } from "@/components/ui/submission-button";
 import Link from "next/link";
+import { useGetCurrentUser } from "@/data/data-hooks/use-users";
 
 const RegistrationForm = ({
   className,
   ...props
 }: React.ComponentPropsWithoutRef<"div">) => {
+  const {data: user} = useGetCurrentUser()
   const form = useForm<RegisterSchematype>({
     resolver: zodResolver(RegisterSchema),
     defaultValues: {
@@ -50,14 +52,17 @@ const RegistrationForm = ({
       reset();
       router.push("/onboarding");
     } catch (error) {
-      
       // Handle registration error (e.g., show an error message)
       toast.error("Registration failed. Please try again.");
     }
   };
+
+ const userRole = user?.role
+ console.log(userRole)
+
   return (
     <div className={className} {...props}>
-       <Card className="border-0 shadow-none ">
+      <Card className="border-0 shadow-none ">
         <CardContent>
           <div className="mb-6 px-3 space-y-2">
             <h5 className="text-xl font-bold text-primary dark:text-white">
@@ -70,10 +75,7 @@ const RegistrationForm = ({
           </div>
 
           <Form {...form}>
-            <form
-              onSubmit={handleSubmit(onSubmit)}
-              className="space-y-8 px-3"
-            >
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 px-3">
               {/* NAME FIELDS */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField

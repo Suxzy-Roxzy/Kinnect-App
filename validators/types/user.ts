@@ -31,14 +31,21 @@
 //   profile_completed: boolean;
 // }
 
+
+  // first_name: z.string().min(1),
+  // last_name: z.string().min(1),
+  // email: z.email("Please enter a valid email address"),
+  // password: z.string().min(8, "Password must be at least 8 characters long"),
+  // role: z.string().default("USER"),
+
 export interface UserType {
   // id: string;
   email: string;
   password: string;
   first_name: string;
   last_name: string;
+  role?: string;
+  // isProfileCopleted: boolean;
 }
 
-// export interface UserGetActivityType{
 
-// }

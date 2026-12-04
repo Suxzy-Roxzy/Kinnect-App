@@ -28,7 +28,7 @@ const LoginForm = ({
   ...props
 }: React.ComponentPropsWithoutRef<"div">) => {
   const searchParams = useSearchParams();
-  const redirectedStored = searchParams.get("Redirect") || "/dashboard";
+  const redirectedStored = searchParams.get("Redirect") || "/onboarding";
   const currentPathname = usePathname();
   const { setValue: setRedirectedstore, storedValue: redirected } =
     useLocalStorage<string | null>("redirected", null);
@@ -62,7 +62,7 @@ const LoginForm = ({
         setRedirectedstore(redirectedStored);
         router.push(redirectedStored);
       } else {
-        router.push("/dashboard");
+        router.push("/onboarding");
       }
     } catch (error) {
       console.log("hello!");

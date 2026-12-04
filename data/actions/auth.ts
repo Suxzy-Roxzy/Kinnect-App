@@ -3,14 +3,13 @@
 import { cookies } from "next/headers";
 import { jwtPayload, signJwt, verifyJwt } from "../../lib/jwt";
 import { prisma } from "../../lib/prisma";
-import { LoginSchema, RegisterSchema } from "@/validators/schema/user";
+import { LoginSchema, LoginSchematype, RegisterSchema, RegisterSchematype } from "@/validators/schema/user";
 import bcrypt from "bcryptjs";
 import z from "zod";
-// import { toast } from "sonner";
-// import { error } from "console";
+
 
 // Creating a user(registration)
-export async function registerUser(data: z.infer<typeof RegisterSchema>) {
+export async function registerUser(data: RegisterSchematype) {
   // const rawData = {
 
   //   first_name: formData.get("name"),
@@ -51,6 +50,7 @@ export async function registerUser(data: z.infer<typeof RegisterSchema>) {
       last_name,
       email,
       password: hashedPassword,
+      role: "ADMIN",
     },
   });
 
@@ -59,7 +59,7 @@ export async function registerUser(data: z.infer<typeof RegisterSchema>) {
 }
 
 // Now to create my login check
-export async function LoginUser(data: z.infer<typeof LoginSchema>) {
+export async function LoginUser(data: LoginSchematype) {
   const { userEmail, userPassword } = data;
   try {
     // Check if user exists
@@ -67,7 +67,7 @@ export async function LoginUser(data: z.infer<typeof LoginSchema>) {
     if (!user) {
       return {
         success: false,
-        error: "User does not exist",
+        error: "User does not exist. Please Sign up!",
       };
     }
 

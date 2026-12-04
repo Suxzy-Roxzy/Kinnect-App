@@ -1,8 +1,11 @@
 "use server";
 
+import cloudinary from "@/lib/cloudinary";
 import { jwtPayload, verifyJwt } from "@/lib/jwt";
 import { prisma } from "@/lib/prisma";
+import { CreateUseronboardingtype } from "@/validators/schema/user";
 import { cookies } from "next/headers";
+// import { getUserId } from "./auth";
 
 // revalidating token function
 export async function revalidateToken() {
@@ -68,6 +71,182 @@ export async function getCurrentUser() {
   };
 }
 
+// Create a user information first...
+export async function CreateUseronboarding(data: CreateUseronboardingtype) {
+  const userData = await getCurrentUser();
+  if (!userData) {
+    return {
+      success: false,
+      error: " You might not be logged in",
+    };
+  }
+  if (!userData.data?.id) {
+    throw new Error("User ID is required");
+  }
+
+  // Run a check to know if User already field the fields before creating a new one
+  const existingOnboarding = await prisma.onboarding.findUnique({
+    where: {
+      userId: userData.data.id,
+    },
+  });
+
+  if (existingOnboarding) {
+    return {
+      success: false,
+      error: "Onboarding information already exists for this user",
+    };
+  }
+
+  const onboarding = await prisma.$transaction([
+    prisma.onboarding.create({
+      data: {
+        userId: userData.data.id,
+        address: data.address,
+        gender: data.gender,
+        phone: data.phone,
+        occupation: data.occupation,
+        occupationBio: data.occupationBio,
+        marriagestatus: data.marriagestatus,
+        state: data.state,
+        bio: data.bio,
+        imgUrl: data.img_url || "" ,
+        religon: data.religon,
+        DOB: data.DOB,
+        LGA: data.LGA,
+        city: data.city,
+      },
+    }),
+
+    prisma.user.update({
+      where: {
+        id: userData.data.id,
+      },
+      data: {
+        isProfileCompleted: true,
+      },
+    }),
+  ]);
+  return {
+    success: true,
+    data: onboarding,
+    error: null,
+  };
+}
+
+// Getting the user's information (i.e Onbording Data)
+export async function getUserProfile() {
+  const userId = await getCurrentUser();
+  if (!userId) {
+    return {
+      success: false,
+      error: "You might not be logged in",
+    };
+  } else if (!userId.data?.id) {
+    throw new Error("User ID is required");
+  }
+  const profile = prisma.onboarding.findUnique({
+    where: {
+      userId: userId.data.id,
+    },
+  });
+
+  if (!profile) {
+    return {
+      success: false,
+      error: "User profile not found",
+    };
+  }
+
+  return {
+    success: true,
+    data: profile,
+  };
+}
+
+// Updating the user's information (i.e Onbording Data)
+export async function updateUserProfile(data: CreateUseronboardingtype) {
+  const userId = await getCurrentUser();
+  if (!userId) {
+    return {
+      success: false,
+      error: "You might not be logged in",
+    };
+  } else if (!userId.data?.id) {
+    throw new Error("User ID is required");
+  }
+
+  const profile = await prisma.onboarding.update({
+    where: {
+      userId: userId.data.id,
+    },
+    data,
+  });
+
+  return {
+    success: true,
+    data: profile,
+  };
+}
+
+// Uploading the user's profile picture and getting the profile url and updating the user's profile picture in the database
+export async function uploadProfilePicture(formData: FormData) {
+  const file = formData.get("file") as File;
+
+  if (!(file instanceof File) || file.size === 0) {
+    // throw new Error("Please Select A file");
+    return {
+      success: false,
+      error: "Please Select a file",
+    };
+  }
+
+  const bytes = await file.arrayBuffer();
+  const buffer = Buffer.from(bytes);
+
+  const result = await new Promise((resolve, reject) => {
+    cloudinary.uploader.upload_stream(
+      {
+        folder: "profile_pictures",
+      },
+      (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve(result);
+        }
+      },
+    ).end(buffer);
+  });
+
+  const imageUrl = (result as { secure_url: string }).secure_url;
+
+  const userId = await getCurrentUser();
+  if (!userId) {
+    return {
+      success: false,
+      error: "You might not be logged in",
+    };
+  } else if (!userId.data?.id) {
+    throw new Error("User ID is required");
+  }
+
+  const profile = await prisma.onboarding.update({
+    where: {
+      userId: userId.data.id,
+    },
+    data: {
+      imgUrl: imageUrl,
+    },
+  });
+
+  return {
+    success: true,
+    data: profile,
+  };
+
+}
+
 // Deleting a user from the database
 export async function deleteUser() {
   const cookieStore = await revalidateToken();
@@ -95,9 +274,8 @@ export async function deleteUser() {
   return {
     success: true,
     message: "User deleted successfully",
-    data: userToDelete
+    data: userToDelete,
   };
-
 }
 
 // import { prisma } from '@/lib/prisma'
