@@ -45,7 +45,7 @@ const CompleteProfile: React.FC<ProfileFormProps> = () => {
   const {
     data: currentUserProfile,
     isLoading: isUserProfileLoading,
-    isError: isUserProfileError,
+    error: isUserProfileError,
   } = useGetUserProfile();
   const [creating, setCreating] = useState(false);
 
@@ -76,6 +76,7 @@ const CompleteProfile: React.FC<ProfileFormProps> = () => {
   // populate the form with the current user data if available
   useEffect(() => {
     if (currentUserProfile) {
+
       form.reset({
         address: currentUserProfile.address || "",
         gender: currentUserProfile.gender || "",
@@ -91,7 +92,7 @@ const CompleteProfile: React.FC<ProfileFormProps> = () => {
         LGA: currentUserProfile.LGA || "",
         city: currentUserProfile.city || "",
       });
-    }
+    } 
   }, [currentUserProfile, form]);
 
   const onSubmit = async (data: UpdateUseronboardingtype) => {
@@ -146,7 +147,7 @@ const CompleteProfile: React.FC<ProfileFormProps> = () => {
   }
 
   return (
-    <div>
+    <div className="w-full">
       <div className={cn("flex flex-col gap-6")}>
         <Card>
           <CardContent>

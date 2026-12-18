@@ -28,7 +28,7 @@ const LoginForm = ({
   ...props
 }: React.ComponentPropsWithoutRef<"div">) => {
   const searchParams = useSearchParams();
-  const redirectedStored = searchParams.get("Redirect") || "/onboarding";
+  const redirectedStored = searchParams.get("Redirect") ;
   const currentPathname = usePathname();
   const { setValue: setRedirectedstore, storedValue: redirected } =
     useLocalStorage<string | null>("redirected", null);
@@ -50,6 +50,8 @@ const LoginForm = ({
     try {
       // Call your login function here with the form data
       const response = await LoginUser(data);
+      const profileCompleted = response.user?.isProfileCompleted
+      console.log(profileCompleted)
       if ("success" in response && !response.success) {
         toast.error(response.error || "An unknown error occurred");
         return;
@@ -61,11 +63,16 @@ const LoginForm = ({
       if (redirectedStored) {
         setRedirectedstore(redirectedStored);
         router.push(redirectedStored);
+        console.log(redirectedStored)
       } else {
-        router.push("/onboarding");
+        console.log("At the elseIf block for redirection!")
+        if(profileCompleted && profileCompleted === true){
+          router.push("/dashboard")
+        }else{
+          router.push("/onboarding")
+        };
       }
     } catch (error) {
-      console.log("hello!");
       const message =
         error instanceof Error ? error.message : "An unknown error occurred";
       toast.error(message);

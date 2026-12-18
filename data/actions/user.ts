@@ -5,6 +5,8 @@ import { jwtPayload, verifyJwt } from "@/lib/jwt";
 import { prisma } from "@/lib/prisma";
 import { CreateUseronboardingtype } from "@/validators/schema/user";
 import { cookies } from "next/headers";
+import { getUserId } from "./auth";
+
 // import { getUserId } from "./auth";
 
 // revalidating token function
@@ -27,8 +29,7 @@ export async function revalidateToken() {
     };
   }
 }
-
-// Getting the currentUser from the data base
+// Getting data from the database of the current user logged in and returning the data to the frontend
 export async function getCurrentUser() {
   const cookieStore = await cookies();
   const token = cookieStore.get("session")?.value;
@@ -36,7 +37,7 @@ export async function getCurrentUser() {
   if (!token) {
     return {
       success: false,
-      error: "Token not found!",
+      error: "No active session!",
     };
   }
 
@@ -110,7 +111,7 @@ export async function CreateUseronboarding(data: CreateUseronboardingtype) {
         marriagestatus: data.marriagestatus,
         state: data.state,
         bio: data.bio,
-        imgUrl: data.img_url || "" ,
+        imgUrl: data.img_url || "",
         religon: data.religon,
         DOB: data.DOB,
         LGA: data.LGA,
@@ -205,18 +206,20 @@ export async function uploadProfilePicture(formData: FormData) {
   const buffer = Buffer.from(bytes);
 
   const result = await new Promise((resolve, reject) => {
-    cloudinary.uploader.upload_stream(
-      {
-        folder: "profile_pictures",
-      },
-      (error, result) => {
-        if (error) {
-          reject(error);
-        } else {
-          resolve(result);
-        }
-      },
-    ).end(buffer);
+    cloudinary.uploader
+      .upload_stream(
+        {
+          folder: "profile_pictures",
+        },
+        (error, result) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(result);
+          }
+        },
+      )
+      .end(buffer);
   });
 
   const imageUrl = (result as { secure_url: string }).secure_url;
@@ -244,7 +247,6 @@ export async function uploadProfilePicture(formData: FormData) {
     success: true,
     data: profile,
   };
-
 }
 
 // Deleting a user from the database
@@ -275,6 +277,40 @@ export async function deleteUser() {
     success: true,
     message: "User deleted successfully",
     data: userToDelete,
+  };
+}
+
+//Check if User has completed Profile
+export async function checkProfileCompletion() {
+  const user = await getUserId();
+
+  if (!user?.userId) {
+    return {
+      success: false,
+      message: "You are not logged in",
+    };
+  }
+
+  const currentUser = await prisma.user.findUnique({
+    where: {
+      id: user.userId,
+    },
+    select: {
+      isProfileCompleted: true,
+    },
+  });
+
+  if (!currentUser) {
+    return {
+      success: false,
+      message: "Profile is not Completed",
+    };
+  }
+
+  return {
+    success: true,
+    message: "Profile is completed",
+    data: currentUser,
   };
 }
 

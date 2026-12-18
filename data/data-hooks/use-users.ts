@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { dataTagErrorSymbol, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  checkProfileCompletion,
   CreateUseronboarding,
   getCurrentUser,
   getUserProfile,
@@ -7,7 +8,10 @@ import {
   uploadProfilePicture,
 } from "../actions/user";
 import { DeleteToken } from "../actions/auth";
-import { CreateUseronboardingtype, userOnboardingSchema } from "@/validators/schema/user";
+import {
+  CreateUseronboardingtype,
+  userOnboardingSchema,
+} from "@/validators/schema/user";
 
 export const useGetCurrentUser = (enabled: boolean = true) => {
   return useQuery({
@@ -53,39 +57,47 @@ export const useGetUserProfile = (enabled: boolean = true) => {
       const profile = await getUserProfile();
       return profile.data;
     },
-     enabled: !!enabled,
-  })
+    enabled: !!enabled,
+  });
 };
-
 
 export const useUploadUserImg = () => {
   return useMutation({
     mutationFn: async (formData: FormData) => {
       const response = await uploadProfilePicture(formData);
       return response.data;
-    }
+    },
   });
 };
 
-
 export const useUpdateUserProfile = () => {
-  const QueryClient = useQueryClient()
+  const QueryClient = useQueryClient();
   return useMutation({
     mutationFn: async (data: CreateUseronboardingtype) => {
       const validatedData = userOnboardingSchema.parse(data);
       const response = await updateUserProfile(validatedData);
       return response.data;
-    },onSuccess: async () => {
+    },
+    onSuccess: async () => {
       QueryClient.invalidateQueries({
-        queryKey : [("userProfile")]
-      })
-    }
-  })
-}
+        queryKey: ["userProfile"],
+      });
+    },
+  });
+};
 
-
-
-
+// Check if Proile is completed
+export const useCheckUserProfileCompleted = () => {
+  return useQuery({
+    queryKey: ["checkUserProfile"],
+    queryFn: async () => {
+      const user = await checkProfileCompletion();
+      console.log(user.data)
+      console.log(user.message)
+      return user.data
+    },
+  });
+};
 
 // export const useUpdateUser = () => {
 //   const queryClient = useQueryClient();

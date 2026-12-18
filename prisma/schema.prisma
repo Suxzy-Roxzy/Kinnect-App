@@ -24,7 +24,7 @@ model User {
   password   String
   first_name String
   last_name  String
-  role       Role       @default(USER)
+  role       Role   @default(USER)
 
   createdAt          DateTime    @default(now())
   updatedAt          DateTime    @updatedAt
@@ -32,6 +32,8 @@ model User {
   // session     Session[]
   // memberships Membership[]
   onboardings        Onboarding?
+  group              Group?      @relation(fields: [groupId], references: [id])
+  groupId            String?
 }
 
 model Onboarding {
@@ -45,7 +47,7 @@ model Onboarding {
   marriagestatus String
   state          String
   bio            String
-  imgUrl        String
+  imgUrl         String
   religon        String
   DOB            String
   LGA            String
@@ -58,12 +60,15 @@ model Onboarding {
 
 model Group {
   id        String @id @default(cuid())
+  userId    String?
   groupName String
   groupBio  String
 
-  // memberships Membership[]
+  members   User[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@unique([userId, groupName])
 }
 
 // model Membership {

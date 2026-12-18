@@ -4,7 +4,7 @@ import jwt, { SignOptions } from "jsonwebtoken";
 const jwtSecret = JWT_SECRET;
 
 export interface jwtPayload {
-  userId: string | undefined;
+  userId: string;
 }
 
 export function signJwt(payLoad: jwtPayload, options?: SignOptions) {

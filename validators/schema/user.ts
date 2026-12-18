@@ -36,8 +36,8 @@ import { ProfileImageSchema } from "./custom-validation";
 // }
 
 export const RegisterSchema = z.object({
-  first_name: z.string().min(1),
-  last_name: z.string().min(1),
+  first_name: z.string().min(1, "Must a name"),
+  last_name: z.string().min(1, "Must be a name"),
   email: z.email("Please enter a valid email address"),
   password: z.string().min(8, "Password must be at least 8 characters long"),
 });

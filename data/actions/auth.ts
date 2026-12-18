@@ -1,12 +1,18 @@
 "use server";
 
+import type { User } from "@prisma/client";
 import { cookies } from "next/headers";
 import { jwtPayload, signJwt, verifyJwt } from "../../lib/jwt";
 import { prisma } from "../../lib/prisma";
-import { LoginSchema, LoginSchematype, RegisterSchema, RegisterSchematype } from "@/validators/schema/user";
+import {
+  LoginSchema,
+  LoginSchematype,
+  RegisterSchema,
+  RegisterSchematype,
+} from "@/validators/schema/user";
 import bcrypt from "bcryptjs";
 import z from "zod";
-
+import { UserRoundIcon } from "lucide-react";
 
 // Creating a user(registration)
 export async function registerUser(data: RegisterSchematype) {
@@ -79,8 +85,10 @@ export async function LoginUser(data: LoginSchematype) {
         error: "Invalid email or password",
       };
     }
+    console.log("Hello!");
 
     await loginUserSession(user.id);
+    console.log(user)
     // return user;
     return {
       success: true,
@@ -94,6 +102,11 @@ export async function LoginUser(data: LoginSchematype) {
 
 // Create Server actions - creating a session( during login)
 export async function loginUserSession(userId: string) {
+  // const userObject = {
+  //   userId: user.id,
+  //   profileCompleted: user.isProfileCompleted,
+  // };
+
   const token = signJwt({ userId });
   const cookieStore = await cookies();
   cookieStore.set("session", token, {
@@ -158,7 +171,7 @@ export async function getUserId() {
 
   return {
     success: true,
-    userid: payLoad.userId,
+    userId: payLoad.userId,
   };
 }
 
